@@ -3,89 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Razzaq Jathool Birds</title>
+    <title>Razzaq Jathool Birds - Exotic Excellence</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        .editable-active { outline: 2px dashed #fbbf24; cursor: pointer; }
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; }
+        .editable:focus { outline: 2px dashed #fbbf24; cursor: text; }
+        .admin-only { display: none; }
+        body.is-admin .admin-only { display: block; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 50; align-items: center; justify-content: center; }
         .modal.active { display: flex; }
     </style>
 </head>
-<body class="bg-black text-white">
+<body class="bg-zinc-950 text-white font-sans">
 
-    <nav class="p-5 flex justify-between items-center border-b border-zinc-800">
-        <h1 id="site-name" class="text-xl font-bold tracking-widest editable">RAZZAQ JATHOOL BIRDS</h1>
-        <div id="auth-buttons">
-            <div id="g_id_onload" data-client_id="33692571771-bfb557ktsah4i2rk8mii9hcjdodjq4e2.apps.googleusercontent.com" data-callback="onSignIn"></div>
+    <nav class="flex justify-between items-center p-6 border-b border-zinc-800">
+        <h1 class="text-xl font-bold tracking-widest editable" id="site-title">RAZZAQ JATHOOL BIRDS</h1>
+        <div id="auth-section">
+            <div id="g_id_onload"
+                 data-client_id="33692571771-bfb557ktsah4i2rk8mii9hcjdodjq4e2.apps.googleusercontent.com"
+                 data-callback="handleSignIn">
+            </div>
             <div class="g_id_signin" data-type="standard"></div>
+            <button id="logout-btn" onclick="logout()" class="hidden border border-white px-4 py-1 hover:bg-white hover:text-black transition">LOGOUT</button>
         </div>
-        <button id="logout-btn" onclick="openLogoutModal()" class="hidden border border-white px-4 py-1 hover:bg-white hover:text-black transition">LOGOUT</button>
     </nav>
 
-    <section class="relative h-[80vh] flex items-center justify-center text-center">
-        <img id="hero-img" src="https://images.unsplash.com/photo-1591824438708-ce405f36ba3d" class="absolute inset-0 w-full h-full object-cover opacity-40">
-        <div class="relative z-10 p-4">
-            <h2 id="hero-title" class="text-5xl md:text-7xl font-serif mb-4 editable">MAJESTY & GRACE</h2>
-            <p id="hero-desc" class="text-lg md:text-xl max-w-2xl mx-auto mb-8 editable">Premium Peafowl sales and exclusive stud farm services.</p>
-            <a href="https://wa.me/923494018422" class="bg-green-600 px-8 py-3 rounded-full font-bold flex items-center justify-center gap-2 mx-auto w-fit">
+    <main class="relative h-[80vh] flex items-center justify-center text-center px-4">
+        <img id="hero-img" src="https://images.unsplash.com/photo-1591824438708-ce405f36bc32" class="absolute inset-0 w-full h-full object-cover opacity-40" alt="Hero">
+        <div class="relative z-10 max-w-4xl">
+            <h2 class="text-5xl md:text-7xl font-serif mb-4 editable" id="hero-title">MAJESTIC EXOTICS</h2>
+            <p class="text-lg md:text-xl text-zinc-400 mb-8 editable" id="hero-desc">Premium quality birds for true collectors and enthusiasts.</p>
+            <a href="https://wa.me/923494018422" class="bg-green-600 text-white px-8 py-4 rounded-full font-bold hover:bg-green-700 transition inline-flex items-center gap-2">
                 <i class="fab fa-whatsapp text-2xl"></i> ORDER ON WHATSAPP
             </a>
         </div>
-    </section>
+    </main>
 
-    <footer class="p-10 bg-zinc-900 text-center">
+    <footer class="p-10 bg-zinc-900 text-center border-t border-zinc-800">
         <div class="flex justify-center gap-6 mb-6 text-2xl">
             <a href="https://www.instagram.com/" class="hover:text-pink-500"><i class="fab fa-instagram"></i></a>
-            <a href="https://www.tiktok.com/@h____j11?_r=1&_t=ZS-95kVL6RBgfY" class="hover:text-cyan-400"><i class="fab fa-tiktok"></i></a>
+            <a href="https://www.tiktok.com/@h___j11" class="hover:text-zinc-400"><i class="fab fa-tiktok"></i></a>
         </div>
-        <p id="footer-text" class="text-gray-500 editable">&copy; 2026 Razzaq Jathool Birds. Managed by HUNAN JUTT</p>
+        <p class="text-zinc-500 editable" id="footer-copy">&copy; 2026 Razzaq Jathool Birds. All Rights Reserved.</p>
     </footer>
 
-    <div id="logout-modal" class="modal">
-        <div class="bg-zinc-900 p-8 rounded-lg border border-zinc-700 text-center">
-            <h3 class="text-xl mb-6 font-bold">Are you sure you want to logout?</h3>
-            <div class="flex gap-4 justify-center">
-                <button onclick="closeLogoutModal()" class="px-6 py-2 bg-zinc-700 rounded">Cancel</button>
-                <button onclick="confirmLogout()" class="px-6 py-2 bg-red-600 rounded font-bold">Yes, Logout</button>
-            </div>
-        </div>
-    </div>
-
     <script>
-        const ADMIN_EMAIL = "hunanjutt0@gmail.com";
-
-        function onSignIn(response) {
-            const user = JSON.parse(atob(response.credential.split('.')[1]));
-            document.getElementById('auth-buttons').classList.add('hidden');
-            document.getElementById('logout-btn').classList.remove('hidden');
-
-            if (user.email === ADMIN_EMAIL) {
-                alert("Welcome Admin! Click any text to edit.");
+        function handleSignIn(response) {
+            const payload = JSON.parse(atob(response.credential.split('.')[1]));
+            if (payload.email === "hunanjutt0@gmail.com") {
+                document.body.classList.add('is-admin');
+                document.querySelector('.g_id_signin').classList.add('hidden');
+                document.getElementById('logout-btn').classList.remove('hidden');
                 enableEditing();
+                alert("Welcome Admin! Click any text to edit it.");
             }
+        }
+
+        function logout() {
+            location.reload();
         }
 
         function enableEditing() {
             document.querySelectorAll('.editable').forEach(el => {
-                el.contentEditable = "true";
-                el.classList.add('editable-active');
+                el.contentEditable = true;
+                el.addEventListener('blur', () => {
+                    localStorage.setItem(el.id, el.innerText);
+                });
+                const saved = localStorage.getItem(el.id);
+                if (saved) el.innerText = saved;
             });
-            // Image change logic
-            document.getElementById('hero-img').onclick = () => {
-                let url = prompt("Paste New Image URL:");
-                if(url) document.getElementById('hero-img').src = url;
-            };
         }
 
-        function openLogoutModal() { document.getElementById('logout-modal').classList.add('active'); }
-        function closeLogoutModal() { document.getElementById('logout-modal').classList.remove('active'); }
-        
-        function confirmLogout() {
-            google.accounts.id.disableAutoSelect();
-            location.reload();
-        }
+        // Load saved content on startup
+        window.onload = () => {
+            document.querySelectorAll('.editable').forEach(el => {
+                const saved = localStorage.getItem(el.id);
+                if (saved) el.innerText = saved;
+            });
+        };
     </script>
 </body>
 </html>
